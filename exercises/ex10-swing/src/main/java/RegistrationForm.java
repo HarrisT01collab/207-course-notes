@@ -1,10 +1,5 @@
-import java.awt.FlowLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
+import java.awt.*;
+import javax.swing.*;
 
 /**
  * Exercise (Chapter 4: GUIs with Swing) — matching a layout.
@@ -35,11 +30,21 @@ public class RegistrationForm {
     JPanel panel = new JPanel(new FlowLayout());
     panel.add(new JLabel("First name:"));
     panel.add(new JTextField(12));
-    panel.add(new JLabel("Last name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JButton("Submit"));
-    panel.add(new JButton("Cancel"));
-    return panel;
+
+    JPanel panel2 = new JPanel(new FlowLayout());
+    panel2.add(new JLabel("Last name:"));
+    panel2.add(new JTextField(12));
+
+    JPanel panel3 = new JPanel(new FlowLayout());
+    panel3.add(new JButton("Submit"));
+    panel3.add(new JButton("Cancel"));
+
+    JPanel panel4 = new JPanel();
+    panel4.add(panel);
+    panel4.add(panel2);
+    panel4.add(panel3);
+    panel4.setLayout(new GridLayout(3, 1, 10, 10));
+    return panel4;
   }
 
   /** Shows the form in a window so you can compare it with the target picture. */
