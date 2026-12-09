@@ -23,23 +23,107 @@ hide empty members
 abstract class Item {
   - title : String
   - catalogueNumber : String
+  - format : Format
   + getTitle() : String
   + getCatalogueNumber() : String
+  + getFormat() : Format
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Book vs DVD: they only differ in how long they can be borrowed, so that is a
+' field (loanPeriodDays: 21 for books, 7 for DVDs), not two subclasses. Whether
+' something is a book or a DVD is kept as a plain value (Format), which also lets
+' a reference-only item be a book or a DVD.
+enum Format {
+  BOOK
+  DVD
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+' Reference-only items cannot be borrowed at all, so borrowing is an interface
+' that only borrowable items realize. A ReferenceItem simply has no borrow().
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : Loan
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class BorrowableItem {
+  - loanPeriodDays : int
+  - currentLoan : Loan
+  - holds : List<Hold>
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : Loan
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem {
+}
 
-' TODO: add the arrows between all of your types.
+' Member and Librarian both log in to the library system, so the shared login
+' behaviour lives in a common abstract supertype. (The specification only says
+' members log in; librarians logging in too is an assumption.)
+abstract class LibraryUser {
+  - name : String
+  - password : String
+  + logIn(password : String) : boolean
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  - loans : List<Loan>
+  + getMemberNumber() : String
+  + getLateFee() : double
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  - employeeId : String
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  - items : Map<String, Item>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+class Loan {
+  - borrowedOn : LocalDate
+  - dueDate : LocalDate
+  + isOverdue(today : LocalDate) : boolean
+}
+
+' A hold is remembered by the item it is on: the item is easy to find when it
+' is returned, which is exactly when the library needs to know who is next.
+class Hold {
+  - placedOn : LocalDate
+  + getMember() : Member
+}
+
+' generalization and realization
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+Borrowable <|.. BorrowableItem
+LibraryUser <|-- Member
+LibraryUser <|-- Librarian
+
+' associations
+Item --> "1" Format
+Catalogue o-- "0..*" Item : contains
+BorrowableItem --> "0..1" Loan : currentLoan
+BorrowableItem o-- "0..*" Hold : holds (in order)
+Loan --> "1" Member : borrower
+Loan --> "1" BorrowableItem : item
+Member --> "0..*" Loan : loans
+Hold --> "1" Member : placed by
+
+' uses
+Librarian ..> Catalogue : adds items to
+Librarian ..> Member : waives late fee of
 
 @enduml
